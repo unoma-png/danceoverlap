@@ -23,7 +23,7 @@ export default async function SettingsPage() {
 
       <section className="card space-y-3" aria-labelledby="email-heading">
         <h2 id="email-heading" className="text-lg font-bold">
-          Email
+          Change email
         </h2>
         <p className="text-sm text-stone-600">
           Signed in as <strong>{user.email}</strong>. Your email is never shown on your profile. To change

@@ -34,7 +34,8 @@ export function GroupedDanceChips({ ids, highlight = [] }: { ids: readonly numbe
       {groupByCategory(ids).map((group) => (
         <div key={group.category}>
           <p className="mb-1.5 text-xs font-semibold text-stone-500">
-            {group.category} <span className="font-normal">({group.ids.length})</span>
+            {group.category}
+            {/* Per-group count: <span className="font-normal">({group.ids.length})</span> */}
           </p>
           <DanceChips ids={group.ids} highlight={highlight} />
         </div>

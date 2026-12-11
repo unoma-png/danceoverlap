@@ -14,8 +14,8 @@ export function SignInForm() {
       <div className="card" role="status">
         <h2 className="text-lg font-bold">Check your email</h2>
         <p className="mt-2 text-stone-600">
-          If <strong>{email}</strong> has a Dance Overlap profile, a sign-in link is on its way. It
-          works once and expires soon.
+          If <strong>{email}</strong> has a Dance Overlap profile, a sign-in link is on its way. Open
+          it in this browser. After that you stay signed in until you sign out.
         </p>
       </div>
     );

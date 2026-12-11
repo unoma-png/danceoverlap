@@ -120,8 +120,7 @@ export default async function DashboardPage({
             My top {MAX_RANKED_DANCES} dances
           </h2>
           <p className="text-sm text-stone-600">
-            How much you enjoy each dance, favorite first. Drag to reorder. This is about enjoyment, not skill,
-            so your favorite doesn&apos;t have to be the dance you&apos;re best at.
+            How much you enjoy each dance, favorite first. Drag to reorder.
           </p>
         </div>
         <RankingEditor knownIds={profile.known_dance_ids} initialRanked={profile.ranked_dance_ids} />

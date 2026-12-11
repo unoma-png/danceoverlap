@@ -78,6 +78,19 @@ describe("dance list", () => {
     expect(DANCES.filter((d) => banned.test(d.name))).toEqual([]);
   });
 
+  it("includes East Coast Swing and Lambada", () => {
+    expect(DANCES.find((d) => d.slug === "east-coast-swing")).toMatchObject({
+      id: 33,
+      name: "East Coast Swing",
+      category: "Swing",
+    });
+    expect(DANCES.find((d) => d.slug === "lambada")).toMatchObject({
+      id: 34,
+      name: "Lambada",
+      category: "Afro-Latin",
+    });
+  });
+
   it("resolves aliases to one canonical dance (no duplicates)", () => {
     for (const q of ["WCS", "westcoast swing", "West Coast Swing", "westie"]) {
       expect(searchDances(q)[0].name).toBe("West Coast Swing");

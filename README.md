@@ -52,6 +52,12 @@ just in the UI.
    default-template flow.
 5. Optional but recommended: configure a custom SMTP provider (Supabase's built-in email is heavily rate limited).
 6. Keep **Enable email provider** on and leave *Confirm email* on.
+7. **Stay signed in until Sign out** (Authentication > Sessions / Providers):
+   - Turn **off** *Time-box user sessions* and *Inactivity timeout* (or set them very high). Those are the
+     usual reason people get kicked out and have to request a new email link.
+   - Under Email OTP / Magic Link, set **OTP expiry** to something comfortable for opening the email
+     (e.g. 3600–86400 seconds). The link is still one-time; this only affects how long you have to open it.
+   - The app stores auth cookies for up to 400 days and refreshes them on each visit.
 
 ### 2. Environment variables
 

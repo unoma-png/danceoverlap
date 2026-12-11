@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { AUTH_COOKIE_OPTIONS } from "@/lib/supabase/cookie-options";
 
 // Keeps the Supabase session cookie fresh. Browsing never requires a session.
 export async function middleware(request: NextRequest) {
@@ -18,6 +19,7 @@ export async function middleware(request: NextRequest) {
   if (!url || !anonKey) return response;
 
   const supabase = createServerClient(url, anonKey, {
+    cookieOptions: AUTH_COOKIE_OPTIONS,
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -26,13 +28,14 @@ export async function middleware(request: NextRequest) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) =>
-          response.cookies.set(name, value, options),
+          response.cookies.set(name, value, { ...AUTH_COOKIE_OPTIONS, ...options }),
         );
       },
     },
   });
 
-  // Only touch the network when an auth cookie is present.
+  // Refresh the session on every authenticated request so the refresh token keeps
+  // the user signed in until they explicitly sign out.
   const hasSession = request.cookies.getAll().some((c) => c.name.startsWith("sb-"));
   if (hasSession) await supabase.auth.getUser();
   return response;
