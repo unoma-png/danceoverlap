@@ -13,9 +13,9 @@ export default async function CreatePage() {
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <div>
-        <h1 className="text-2xl font-extrabold">Create your dance profile</h1>
+        <h1 className="text-2xl font-extrabold">Create your dance list</h1>
         <p className="mt-1 text-stone-600">
-          Takes about a minute. No password, no photo. Pick the partner dances you know and share your link.
+          No account or personal info needed. Pick the partner dances you know and share your link.
         </p>
       </div>
       {user ? (

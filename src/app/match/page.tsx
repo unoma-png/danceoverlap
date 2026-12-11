@@ -25,7 +25,7 @@ export default async function MatchPage() {
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <Link href="/create" className="btn-primary">
-            Create profile
+            Create dance list
           </Link>
           <Link href="/signin" className="btn-secondary">
             Sign in
@@ -66,10 +66,12 @@ export default async function MatchPage() {
         </button>
       </div>
 
+      {/* Proficiency is no longer collected, so this note is hidden.
       <p className="text-sm text-stone-500">
         A shared dance doesn&apos;t mean a shared level. An advanced dancer and a beginner can both list Balboa,
         so each person&apos;s level is shown.
       </p>
+      */}
 
       {profile.status !== "active" ? (
         <div className="card">
@@ -90,7 +92,7 @@ export default async function MatchPage() {
               Edit my dances
             </Link>
             <Link href="/browse" className="btn-secondary">
-              Browse dancers
+              Discover dancers
             </Link>
           </div>
         </div>
@@ -115,7 +117,8 @@ export default async function MatchPage() {
                 </div>
               </div>
               <p className="text-sm font-medium text-stone-700">
-                {roleLabel(m.primary_role)} · {levelLabel(m.proficiency)}
+                {roleLabel(m.primary_role)}
+                {/* Proficiency no longer shown: {m.proficiency ? ` · ${levelLabel(m.proficiency)}` : ""} */}
               </p>
               <DanceChips ids={m.shared_dance_ids} highlight={m.shared_dance_ids} />
             </li>

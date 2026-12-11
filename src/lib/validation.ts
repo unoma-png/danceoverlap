@@ -20,14 +20,18 @@ const baseProfile = z.object({
     .int()
     .refine((id) => CITIES_BY_ID.has(id), "Choose a city from the list"),
   ageRange: z
-    .union([z.literal(""), z.enum(["20s-30s", "30s-40s", "40s-50s"])])
+    .union([z.literal(""), z.enum(["20s-30s", "30s-40s", "40s-50s", "50s-60s", "60s-up"])])
     .optional()
     .transform((v) => (v ? v : null)),
   knownDanceIds: danceIds
     .transform((ids) => [...new Set(ids)])
     .refine((ids) => ids.length >= MIN_KNOWN_DANCES, `Pick at least ${MIN_KNOWN_DANCES} dances you know`),
   primaryRole: z.enum(["lead", "follow"], { message: "Choose lead or follow" }),
-  proficiency: z.enum(["beginner", "intermediate", "advanced"], { message: "Choose your level" }),
+  // Optional: the UI no longer asks for a level, but existing values are preserved.
+  proficiency: z
+    .union([z.literal(""), z.enum(["beginner", "intermediate", "advanced"])])
+    .optional()
+    .transform((v) => (v ? v : null)),
   wantedDanceIds: danceIds.transform((ids) => [...new Set(ids)]),
 });
 

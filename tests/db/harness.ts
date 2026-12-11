@@ -1,5 +1,5 @@
 import { PGlite } from "@electric-sql/pglite";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 /**
@@ -24,7 +24,8 @@ const MIGRATIONS = path.resolve(__dirname, "../../supabase/migrations");
 export async function createDb() {
   const db = new PGlite();
   await db.exec(STUB);
-  for (const file of ["20260101000000_schema.sql", "20260101000001_seed.sql"]) {
+  // Apply every migration in order, exactly as `supabase db push` would.
+  for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).sort()) {
     await db.exec(readFileSync(path.join(MIGRATIONS, file), "utf8"));
   }
   return db;
@@ -51,7 +52,7 @@ export type ProfileArgs = {
   name?: string;
   cityId?: number;
   role?: "lead" | "follow";
-  proficiency?: "beginner" | "intermediate" | "advanced";
+  proficiency?: "beginner" | "intermediate" | "advanced" | null;
   ageRange?: string | null;
   known: number[];
   wanted?: number[];
@@ -61,7 +62,7 @@ export async function saveProfile(db: PGlite, userId: string, a: ProfileArgs) {
   return as(db, "authenticated", userId, async () => {
     const r = await db.query<{ upsert_profile: string }>(
       `select public.upsert_profile($1, $2, $3::profile_role, $4::profile_proficiency, $5, $6::int[], $7::int[])`,
-      [a.name ?? "Test Dancer", a.cityId ?? 1, a.role ?? "lead", a.proficiency ?? "intermediate", a.ageRange ?? null, a.known, a.wanted ?? []],
+      [a.name ?? "Test Dancer", a.cityId ?? 1, a.role ?? "lead", a.proficiency === undefined ? "intermediate" : a.proficiency, a.ageRange ?? null, a.known, a.wanted ?? []],
     );
     return r.rows[0].upsert_profile;
   });

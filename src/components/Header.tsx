@@ -36,7 +36,7 @@ export async function Header() {
                 Sign in
               </Link>
               <Link href="/create" className="btn-primary !py-1.5">
-                Create profile
+                Create dance list
               </Link>
             </>
           )}

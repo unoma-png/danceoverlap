@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CitySelect } from "@/components/CitySelect";
 import { DanceMultiSelect } from "@/components/DanceMultiSelect";
+import { InfoTip } from "@/components/InfoTip";
 
 export function BrowseFilters({
   cityId,
@@ -41,11 +43,24 @@ export function BrowseFilters({
         label="Looking to learn"
         value={learning}
         onChange={setLearning}
-        hint="Find people who want to learn a particular dance."
+        hint=''
       />
-      <button type="submit" className="btn-primary" disabled={!city}>
-        Search dancers
-      </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" className="btn-primary" disabled={!city}>
+          Search dancers
+        </button>
+        {/* Overlap finder lives here (not on the landing page) so it reads as a way to find
+            dance partners in your own scene rather than a dating feature. */}
+        <span className="flex items-center gap-2">
+          <Link href="/match" className="btn-secondary">
+            Find dancers who share my styles
+          </Link>
+          <InfoTip
+            label="About finding dancers who share your styles"
+            text="Uses your own dance list: shows dancers in your city who know at least 3 of the same styles you do. Needs a dance list of your own."
+          />
+        </span>
+      </div>
     </form>
   );
 }

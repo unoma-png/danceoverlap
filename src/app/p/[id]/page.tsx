@@ -24,7 +24,7 @@ export default async function PublicProfilePage({ params }: Props) {
   if (!p) notFound();
 
   const role = ROLES.find((r) => r.value === p.primary_role)?.label;
-  const level = PROFICIENCIES.find((x) => x.value === p.proficiency)?.label;
+  // const level = PROFICIENCIES.find((x) => x.value === p.proficiency)?.label; // proficiency no longer shown
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
@@ -35,11 +35,14 @@ export default async function PublicProfilePage({ params }: Props) {
             {p.city_name}, {p.city_state}
           </p>
           <p className="mt-1 text-sm font-medium text-stone-700">
-            {role} · {level}
+            {role}
+            {/* Proficiency is optional and no longer shown. {level ? ` · ${level}` : ""} */}
           </p>
         </header>
         <section>
-          <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-stone-500">Dances I know</h2>
+          <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-stone-500">
+            Dances I know ({p.known_dance_ids.length})
+          </h2>
           <DanceChips ids={p.known_dance_ids} />
         </section>
         {p.wanted_dance_ids.length > 0 && (

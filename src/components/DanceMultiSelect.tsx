@@ -44,6 +44,19 @@ export function DanceMultiSelect({
     onChange(selected.has(id) ? value.filter((v) => v !== id) : [...value, id]);
   }
 
+  /** Pick (or unpick) from the list, then reset the search box so a new search can start. */
+  function pick(id: number) {
+    toggle(id);
+    setQuery("");
+    setActive(0);
+  }
+
+  function clearQuery() {
+    setQuery("");
+    setActive(0);
+    inputRef.current?.focus();
+  }
+
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -54,7 +67,7 @@ export function DanceMultiSelect({
       setActive((a) => Math.max(a - 1, 0));
     } else if (e.key === "Enter") {
       e.preventDefault(); // never submit the surrounding form from here
-      if (open && results[active]) toggle(results[active].id);
+      if (open && results[active]) pick(results[active].id);
     } else if (e.key === "Escape") {
       setOpen(false);
     } else if (e.key === "Backspace" && !query && value.length) {
@@ -102,7 +115,7 @@ export function DanceMultiSelect({
           aria-activedescendant={open && results[active] ? `${baseId}-opt-${results[active].id}` : undefined}
           aria-invalid={error ? true : undefined}
           autoComplete="off"
-          className="input"
+          className="input !pr-10"
           placeholder={placeholder}
           value={query}
           onFocus={() => setOpen(true)}
@@ -113,6 +126,18 @@ export function DanceMultiSelect({
           }}
           onKeyDown={onKeyDown}
         />
+        {query && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            title="Clear search"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={clearQuery}
+            className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-lg leading-none text-stone-500 hover:bg-stone-100 hover:text-stone-800"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        )}
         {open && (
           <ul
             id={listId}
@@ -133,7 +158,7 @@ export function DanceMultiSelect({
                   aria-selected={isSelected}
                   aria-disabled={isDisabled || undefined}
                   onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => toggle(d.id)}
+                  onClick={() => pick(d.id)}
                   onMouseEnter={() => setActive(i)}
                   className={[
                     "flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm",

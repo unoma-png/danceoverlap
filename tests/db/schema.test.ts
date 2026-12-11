@@ -54,9 +54,20 @@ describe("profile creation rules", () => {
     expect(r.rows.map((x) => x.dance_id)).toEqual([10, 19]);
   });
 
-  it("rejects an invalid age range", async () => {
+  it("rejects an invalid age range but accepts all five bands", async () => {
     const u = await addUser(db, "age@example.com");
     await expect(saveProfile(db, u, { known: [1, 2, 3], ageRange: "10s-20s" })).rejects.toThrow();
+    for (const band of ["20s-30s", "30s-40s", "40s-50s", "50s-60s", "60s-up"]) {
+      await saveProfile(db, u, { known: [1, 2, 3], ageRange: band });
+    }
+  });
+
+  it("does not require a proficiency level", async () => {
+    const u = await addUser(db, "noprof@example.com");
+    const id = await saveProfile(db, u, { known: [1, 2, 3], proficiency: null });
+    const r = await db.query<{ proficiency: string | null }>(
+      "select proficiency from public.public_profiles where id = $1", [id]);
+    expect(r.rows[0].proficiency).toBeNull();
   });
 
   it("denies unauthenticated callers", async () => {
@@ -187,6 +198,17 @@ describe("pending draft claiming", () => {
     expect(pub.rows[0]).toEqual({ display_name: "DraftDana", known_dance_ids: [1, 2, 3] });
     const left = await db.query("select 1 from public.pending_profiles where email = 'draft@example.com'");
     expect(left.rows).toHaveLength(0);
+  });
+
+  it("claims a draft that has no proficiency", async () => {
+    const u = await addUser(db, "noprofdraft@example.com");
+    const p = JSON.stringify({
+      display_name: "NoLevel", city_id: 9, primary_role: "lead", proficiency: null,
+      age_range: "60s-up", known: [1, 2, 3], wanted: [],
+    });
+    await db.query("insert into public.pending_profiles (email, payload) values ($1, $2::jsonb)", ["noprofdraft@example.com", p]);
+    const r = await as(db, "service_role", null, () => db.query("select public.claim_pending_profile($1) as id", [u]));
+    expect((r.rows[0] as { id: string | null }).id).toMatch(/^[a-z0-9]{8}$/);
   });
 
   it("never overwrites an existing live profile from a draft", async () => {

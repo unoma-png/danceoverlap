@@ -34,7 +34,7 @@ export default async function BrowsePage({
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold">Browse dancers</h1>
-        <p className="mt-1 text-stone-600">No account needed. Search by city, then by the dances you care about.</p>
+        <p className="mt-1 text-stone-600"></p>
       </div>
 
       <BrowseFilters cityId={params.cityId} known={params.known} learn={params.learn} />

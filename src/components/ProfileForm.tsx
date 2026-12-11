@@ -122,7 +122,8 @@ export function ProfileForm(props: Props) {
       local.knownDanceIds = `Pick at least ${MIN_KNOWN_DANCES} dances you know (${v.knownDanceIds.length} so far)`;
     }
     if (!v.primaryRole) local.primaryRole = "Choose lead or follow";
-    if (!v.proficiency) local.proficiency = "Choose your level";
+    // Proficiency is no longer asked for (optional); see the commented-out field below.
+    // if (!v.proficiency) local.proficiency = "Choose your level";
     if (props.mode === "create" && !email.trim()) local.email = "Enter your email";
     if (Object.keys(local).length) {
       showErrors(local);
@@ -225,7 +226,7 @@ export function ProfileForm(props: Props) {
                 })
               }
             >
-              {generating ? "Generating…" : "Generate username"}
+              {generating ? "Generating…" : "Generate nickname"}
             </button>
           </p>
           {errors.displayName && (
@@ -234,33 +235,6 @@ export function ProfileForm(props: Props) {
             </p>
           )}
         </div>
-
-        {props.mode === "create" && (
-          <div>
-            <label htmlFor="email" className="label">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              className="input"
-              autoComplete="email"
-              value={email}
-              aria-invalid={errors.email ? true : undefined}
-              placeholder="you@example.com"
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setErrors((p) => ({ ...p, email: "" }));
-              }}
-            />
-            <p className="hint">Private. Only used so you can edit your profile and recover access. No password.</p>
-            {errors.email && (
-              <p className="error" role="alert">
-                {errors.email}
-              </p>
-            )}
-          </div>
-        )}
 
         <CitySelect
           label="City"
@@ -297,7 +271,7 @@ export function ProfileForm(props: Props) {
 
       <div className="card space-y-5">
         <DanceMultiSelect
-          label="Dances I know"
+          label="Dances I know (Beginner or higher)"
           value={v.knownDanceIds}
           onChange={(ids) => {
             set("knownDanceIds", ids);
@@ -317,6 +291,7 @@ export function ProfileForm(props: Props) {
           error={errors.primaryRole}
         />
 
+        {/* Proficiency is optional and no longer collected (was one level per profile).
         <RadioPills<Proficiency>
           legend="Proficiency"
           name="proficiency"
@@ -324,14 +299,15 @@ export function ProfileForm(props: Props) {
           value={v.proficiency}
           onChange={(p) => set("proficiency", p)}
           error={errors.proficiency}
-        /> 
+        />
+        */}
 
         <DanceMultiSelect
           label="Dances I want to learn"
           value={v.wantedDanceIds}
           onChange={(ids) => set("wantedDanceIds", ids)}
           disabledIds={v.knownDanceIds}
-          hint="Optional."
+          hint="Optional"
           error={errors.wantedDanceIds}
         />
       </div>
@@ -342,13 +318,45 @@ export function ProfileForm(props: Props) {
         </p>
       )}
 
-      <button type="submit" className="btn-primary w-full sm:w-auto" disabled={pending}>
-        {pending
-          ? "Saving…"
-          : props.mode === "create"
-            ? "Create profile and email me a link"
-            : (props.submitLabel ?? "Save profile")}
-      </button>
+      {props.mode === "create" ? (
+        // Email comes last, next to the button, so people see how short the form is before
+        // they are asked for it.
+        <div className="card space-y-2">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="flex-1">
+              <label htmlFor="email" className="label">
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                className="input"
+                autoComplete="email"
+                value={email}
+                aria-invalid={errors.email ? true : undefined}
+                placeholder="you@example.com"
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setErrors((p) => ({ ...p, email: "" }));
+                }}
+              />
+            </div>
+            <button type="submit" className="btn-primary sm:py-3" disabled={pending}>
+              {pending ? "Saving…" : "Create profile and email me a link"}
+            </button>
+          </div>
+          <p className="hint">Private. Sends a link to recover access to your list. No password.</p>
+          {errors.email && (
+            <p className="error" role="alert">
+              {errors.email}
+            </p>
+          )}
+        </div>
+      ) : (
+        <button type="submit" className="btn-primary w-full sm:w-auto" disabled={pending}>
+          {pending ? "Saving…" : (props.submitLabel ?? "Save profile")}
+        </button>
+      )}
     </form>
   );
 }

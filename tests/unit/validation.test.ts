@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createProfileSchema, profileInputSchema } from "@/lib/validation";
-import { DANCES, searchDances } from "@/lib/dances";
+import { DANCES, groupByCategory, searchDances } from "@/lib/dances";
 import { CITIES, searchCities } from "@/lib/cities";
 import { generateHandle } from "@/lib/handle";
 import { rateLimit, resetRateLimits } from "@/lib/rate-limit";
@@ -33,6 +33,21 @@ describe("profile validation", () => {
   it("rejects unknown dances and cities (no free text)", () => {
     expect(profileInputSchema.safeParse({ ...valid, knownDanceIds: [1, 2, 9999] }).success).toBe(false);
     expect(profileInputSchema.safeParse({ ...valid, cityId: 99999 }).success).toBe(false);
+  });
+
+  it("does not require proficiency", () => {
+    const { proficiency: _omit, ...withoutLevel } = valid;
+    const r = profileInputSchema.safeParse(withoutLevel);
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.proficiency).toBeNull();
+    const blank = profileInputSchema.parse({ ...valid, proficiency: "" });
+    expect(blank.proficiency).toBeNull();
+    expect(profileInputSchema.safeParse({ ...valid, proficiency: "expert" }).success).toBe(false);
+  });
+
+  it("accepts the 50s and 60s, and 60s and up age ranges", () => {
+    expect(profileInputSchema.safeParse({ ...valid, ageRange: "50s-60s" }).success).toBe(true);
+    expect(profileInputSchema.safeParse({ ...valid, ageRange: "60s-up" }).success).toBe(true);
   });
 
   it("only allows the broad age ranges", () => {
@@ -68,6 +83,15 @@ describe("dance list", () => {
       expect(searchDances(q)[0].name).toBe("West Coast Swing");
     }
     expect(searchDances("kiz").map((d) => d.name)).toContain("Kizomba");
+  });
+
+  it("groups dances by category in canonical order, skipping empty categories", () => {
+    // 12 Salsa (Latin), 1 Lindy Hop (Swing), 19 Kizomba (Afro-Latin), 2 Balboa (Swing)
+    const groups = groupByCategory([12, 1, 19, 2]);
+    expect(groups.map((g) => g.category)).toEqual(["Swing", "Latin", "Afro-Latin"]);
+    expect(groups[0].ids).toEqual([1, 2]);
+    expect(groupByCategory([])).toEqual([]);
+    expect(groups.flatMap((g) => g.ids).sort((a, b) => a - b)).toEqual([1, 2, 12, 19]);
   });
 
   it("has unique ids and slugs", () => {

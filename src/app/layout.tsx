@@ -16,8 +16,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen font-sans">
         <Header />
         <main className="mx-auto w-full max-w-4xl px-4 pb-24 pt-6 sm:px-6">{children}</main>
-        <footer className="mx-auto max-w-4xl px-4 pb-10 text-xs text-stone-500 sm:px-6">
-          Dance Overlap shares only your display name, city, dances and level. Your email and age range
+        <footer className="mx-auto max-w-4xl px-4 pb-10 text-xs text-stone-500 sm:px-6 text-center">
+          Dance Overlap shares only your display name, city and dance styles. Your email and age range
           stay private.
         </footer>
       </body>

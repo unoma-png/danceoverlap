@@ -1,7 +1,7 @@
 export type Role = "lead" | "follow";
 export type Proficiency = "beginner" | "intermediate" | "advanced";
 export type ProfileStatus = "active" | "inactive" | "deleted";
-export type AgeRange = "20s-30s" | "30s-40s" | "40s-50s";
+export type AgeRange = "20s-30s" | "30s-40s" | "40s-50s" | "50s-60s" | "60s-up";
 
 export const ROLES: { value: Role; label: string }[] = [
   { value: "lead", label: "Lead" },
@@ -14,12 +14,13 @@ export const PROFICIENCIES: { value: Proficiency; label: string }[] = [
   { value: "advanced", label: "Advanced" },
 ];
 
-// Verbatim from the product spec. The ranges overlap on purpose (broad buckets);
-// flagged for cleanup in the README.
+// The ranges overlap on purpose: people pick whichever bucket they identify with.
 export const AGE_RANGES: { value: AgeRange; label: string }[] = [
   { value: "20s-30s", label: "20s and 30s" },
   { value: "30s-40s", label: "30s and 40s" },
   { value: "40s-50s", label: "40s and 50s" },
+  { value: "50s-60s", label: "50s and 60s" },
+  { value: "60s-up", label: "60s and up" },
 ];
 
 export const MIN_KNOWN_DANCES = 3;
@@ -50,7 +51,8 @@ export type PublicProfile = {
   city_name: string;
   city_state: string;
   primary_role: Role;
-  proficiency: Proficiency;
+  /** Optional and no longer collected in the UI; kept for existing profiles. */
+  proficiency: Proficiency | null;
   known_dance_ids: number[];
   wanted_dance_ids: number[];
   created_at: string;
@@ -62,7 +64,8 @@ export type OwnProfile = {
   display_name: string;
   city_id: number;
   primary_role: Role;
-  proficiency: Proficiency;
+  /** Optional and no longer collected in the UI; kept for existing profiles. */
+  proficiency: Proficiency | null;
   age_range: AgeRange | null;
   status: ProfileStatus;
   known_dance_ids: number[];
@@ -76,7 +79,8 @@ export type MatchRow = {
   city_name: string;
   city_state: string;
   primary_role: Role;
-  proficiency: Proficiency;
+  /** Optional and no longer collected in the UI; kept for existing profiles. */
+  proficiency: Proficiency | null;
   shared_count: number;
   shared_dance_ids: number[];
 };

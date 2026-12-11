@@ -17,7 +17,7 @@ export default async function EditPage() {
     ageRange: profile.age_range ?? "",
     knownDanceIds: profile.known_dance_ids,
     primaryRole: profile.primary_role,
-    proficiency: profile.proficiency,
+    proficiency: profile.proficiency ?? "", // preserved on save if an older profile has one
     wantedDanceIds: profile.wanted_dance_ids,
   };
 

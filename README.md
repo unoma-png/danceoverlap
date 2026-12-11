@@ -10,9 +10,9 @@ Row Level Security).
 
 | Feature | Notes |
 | --- | --- |
-| Create profile | Display name (or "Generate username"), email, city, optional private age range, 3+ dances known, role, level, dances to learn. A magic link verifies the email and publishes the profile. |
-| Browse / search | No account needed. Filter by city, dances (OR logic) and "looking to learn". City-level only. |
-| Matching | Other active dancers in your city who share **at least 3 dances you both marked "I know"**. Shows the count and the dance names. Proficiency is displayed but never part of the match. |
+| Create profile | Display name (or "Generate username"), email, city, optional private age range, 3+ dances known, role, dances to learn, and email last. A magic link verifies the email and publishes the profile. (Proficiency is optional and no longer collected.) |
+| Browse / search | No account needed. Filter by city, dances (OR logic) and "looking to learn". City-level only. Each card shows how many dances the person knows. |
+| Shared-styles finder | Reached from the Browse page. Other active dancers in your city who share **at least 3 dances you both marked "I know"**. Shows the count and the dance names. |
 | Dashboard (private) | Dances known / to learn, full list, drag-to-reorder **top 6 ranking** (enjoyment, independent of proficiency), share link, edit, hide or delete profile. |
 | Email change | Authenticated: a confirmation link goes to the new address. Profiles are tied to the verified auth user, never to a display name or URL, so they cannot be claimed by guessing. One profile per verified email. |
 
@@ -114,8 +114,10 @@ npm run build
 
 ## Known follow-ups
 
-- The spec's age ranges ("20s and 30s", "30s and 40s", "40s and 50s") overlap. They are implemented verbatim as
-  optional, private values; consider non-overlapping bands later.
+- Age ranges ("20s and 30s", "30s and 40s", "40s and 50s", "50s and 60s", "60s and up") overlap on purpose so people
+  can pick the bucket they identify with. They are optional and private.
+- Proficiency is nullable in the database and hidden in the UI (commented out in the form and cards), so it can be
+  brought back without a migration.
 - Wider-area matching is a disabled placeholder in the UI (the `find_matches(p_same_city)` function already supports it).
 - Rankings are private; a future per-user toggle can make them public.
 - Replace the in-memory rate limiter with a shared store (e.g. Upstash Redis) for stricter limits on serverless.

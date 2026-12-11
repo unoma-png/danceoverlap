@@ -13,6 +13,23 @@ export function danceNames(ids: readonly number[]): string[] {
   return ids.map(danceName);
 }
 
+/** Category order as it appears in the dance list (Swing, Blues, Latin, ...). */
+export const CATEGORY_ORDER: string[] = [...new Set(DANCES.map((d) => d.category))];
+
+/**
+ * Groups dance ids by category for easier scanning. Categories follow the canonical
+ * order and empty categories are omitted; dances keep their order within a category.
+ */
+export function groupByCategory(ids: readonly number[]): { category: string; ids: number[] }[] {
+  const wanted = new Set(ids);
+  const groups: { category: string; ids: number[] }[] = [];
+  for (const category of CATEGORY_ORDER) {
+    const inCategory = DANCES.filter((d) => d.category === category && wanted.has(d.id)).map((d) => d.id);
+    if (inCategory.length) groups.push({ category, ids: inCategory });
+  }
+  return groups;
+}
+
 function normalize(s: string) {
   return s
     .normalize("NFD")
