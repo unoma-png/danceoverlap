@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { listActiveStates } from "@/lib/queries";
 import { getOwnProfile, getUser } from "@/lib/session";
-import { HomeCityPicker } from "./HomeCityPicker";
+import { stateName } from "@/lib/states";
+import { HomeStatePicker } from "./HomeStatePicker";
+// import { HomeCityPicker } from "./HomeCityPicker"; // city landing search paused; use states instead
 
 export default async function HomePage() {
   const user = await getUser();
   const profile = user ? await getOwnProfile() : null;
+  const activeStates = await listActiveStates();
 
   return (
     <div className="space-y-10">
@@ -16,7 +20,7 @@ export default async function HomePage() {
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-lg text-stone-600">
           List the partner dances you know, see who shares them, and connect.
-          No app, no photos, no password.
+          No app, no photos, no password and semi-anonymous.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {!profile && (
@@ -32,39 +36,34 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="card mx-auto max-w-xl">
-        <HomeCityPicker />
-        <p className="mt-3 text-sm">
-          or{" "}
+      <section className="card mx-auto max-w-xl text-left">
+        <HomeStatePicker activeStates={activeStates} />
+        <p className="mt-3 text-sm text-stone-600">
+          Or,{" "}
           <Link href="/browse" className="font-semibold text-brand-600 underline">
-            search by dance
+            Search by dance
           </Link>
         </p>
+        {activeStates.length > 0 && (
+          <p className="mt-2 text-xs leading-relaxed text-stone-500">
+            View available cities:{" "}
+            {activeStates.map((code, i) => (
+              <span key={code}>
+                {i > 0 && ", "}
+                <Link
+                  href={`/browse?state=${code}`}
+                  className="underline underline-offset-2 hover:text-brand-700"
+                >
+                  {stateName(code)}
+                </Link>
+              </span>
+            ))}
+          </p>
+        )}
+        {/* City autocomplete landing picker (paused):
+        <HomeCityPicker />
+        */}
       </section>
-
-      {/* <section className="grid gap-4 sm:grid-cols-3">
-        {[
-          ["1. Build a profile", "Pick at least 3 partner dances you know, your role and level. About a minute."],
-          ["2. Share your link", "Your profile gets a short link to send to friends. Browsing needs no account."],
-          ["3. See your overlap", "Matches show who in your city shares your dances, and which ones."],
-        ].map(([title, body]) => (
-          <div key={title} className="card">
-            <h2 className="font-bold">{title}</h2>
-            <p className="mt-1 text-sm text-stone-600">{body}</p>
-          </div>
-        ))}
-      </section> */}
-
-      {/* <section className="card">
-        <h2 className="font-bold">How it works</h2>
-        <p className="mt-1 text-sm text-stone-600">
-          <ol>
-            <li>Build a dance list</li>
-            <li>Share your list</li>
-            <li>See who shares your dance styles</li>
-          </ol>
-        </p>
-      </section> */}
 
       <section className="text-center text-sm text-stone-500">
         Partner dances only: swing, blues, latin, kizomba, zouk, tango, country and more.

@@ -15,7 +15,7 @@ export default async function CreatePage() {
       <div>
         <h1 className="text-2xl font-extrabold">Create your dance list</h1>
         <p className="mt-1 text-stone-600">
-          No account or personal info needed. Pick the partner dances you know and share your link.
+          No email or password. Only 3 questions. Pick the partner dances you know and share your link.
         </p>
       </div>
       {user ? (
@@ -26,7 +26,7 @@ export default async function CreatePage() {
           <p className="text-sm text-stone-600">
             Already have a profile?{" "}
             <Link href="/signin" className="font-semibold text-brand-700 underline">
-              Sign in
+              Get my link
             </Link>
           </p>
         </>

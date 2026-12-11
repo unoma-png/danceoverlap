@@ -21,7 +21,7 @@ export default async function SignInPage({
 
   return (
     <div className="mx-auto max-w-md space-y-4">
-      <h1 className="text-2xl font-extrabold">Sign in</h1>
+      <h1 className="text-2xl font-extrabold">Get recovery link</h1>
       <p className="text-stone-600">
         No password needed. We email you a one-time link to manage your profile.
       </p>
@@ -34,7 +34,7 @@ export default async function SignInPage({
       <p className="text-sm text-stone-600">
         New here?{" "}
         <Link href="/create" className="font-semibold text-brand-700 underline">
-          Create a profile
+          Create a dance list
         </Link>
       </p>
     </div>

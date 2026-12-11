@@ -71,7 +71,7 @@ export async function changeEmail(rawEmail: string): Promise<ActionResult> {
   if (!user) return NOT_SIGNED_IN;
   const parsed = emailSchema.safeParse(rawEmail);
   if (!parsed.success) return { ok: false, errors: { email: parsed.error.issues[0].message } };
-  if (parsed.data === user.email?.toLowerCase()) {
+  if (user.email && parsed.data === user.email.toLowerCase()) {
     return { ok: false, errors: { email: "That is already your email." } };
   }
   if (!rateLimit(`email-change:${user.id}`, 3, 60 * 60_000)) {

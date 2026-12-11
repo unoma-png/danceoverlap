@@ -43,10 +43,12 @@ function removeKnownFromWanted<T extends { knownDanceIds: number[]; wantedDanceI
 export const profileInputSchema = baseProfile.transform(removeKnownFromWanted);
 export type ProfileInput = z.output<typeof profileInputSchema>;
 
-export const createProfileSchema = baseProfile
-  .extend({ email: z.string().trim().toLowerCase().email("Enter a valid email").max(254) })
-  .transform(removeKnownFromWanted);
-export type CreateProfileInput = z.output<typeof createProfileSchema>;
+/**
+ * Same as profileInputSchema today (no email). When you later require email at create,
+ * extend with `.extend({ email: emailSchema })` and collect it in the form again.
+ */
+export const createProfileSchema = profileInputSchema;
+export type CreateProfileInput = ProfileInput;
 
 export const emailSchema = z.string().trim().toLowerCase().email("Enter a valid email").max(254);
 

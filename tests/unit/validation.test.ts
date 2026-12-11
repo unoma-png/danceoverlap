@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createProfileSchema, profileInputSchema } from "@/lib/validation";
+import { createProfileSchema, emailSchema, profileInputSchema } from "@/lib/validation";
 import { DANCES, groupByCategory, searchDances } from "@/lib/dances";
 import { CITIES, searchCities } from "@/lib/cities";
 import { generateHandle } from "@/lib/handle";
@@ -60,9 +60,10 @@ describe("profile validation", () => {
     expect(r.wantedDanceIds).toEqual([10]);
   });
 
-  it("validates and lowercases email on create", () => {
-    expect(createProfileSchema.parse({ ...valid, email: " Me@Example.COM " }).email).toBe("me@example.com");
-    expect(createProfileSchema.safeParse({ ...valid, email: "nope" }).success).toBe(false);
+  it("creates a profile without an email (anonymous session)", () => {
+    expect(createProfileSchema.safeParse(valid).success).toBe(true);
+    expect(emailSchema.parse(" Me@Example.COM ")).toBe("me@example.com");
+    expect(emailSchema.safeParse("nope").success).toBe(false);
   });
 
   it("limits display name length and characters", () => {

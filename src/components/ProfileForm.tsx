@@ -9,7 +9,6 @@ import { saveOwnProfile } from "@/app/dashboard/actions";
 import {
   AGE_RANGES,
   MIN_KNOWN_DANCES,
-  PROFICIENCIES,
   ROLES,
   type AgeRange,
   type Proficiency,
@@ -22,6 +21,7 @@ export type ProfileFormValues = {
   ageRange: AgeRange | "";
   knownDanceIds: number[];
   primaryRole: Role | "";
+  /** Preserved on edit for older profiles; not collected in the UI. */
   proficiency: Proficiency | "";
   wantedDanceIds: number[];
 };
@@ -37,7 +37,7 @@ const EMPTY: ProfileFormValues = {
 };
 
 type Props =
-  /** Anonymous visitor: collects email and sends a magic link. */
+  /** Anonymous visitor: creates an anonymous session and publishes the list immediately. */
   | { mode: "create"; initial?: undefined }
   /** Signed in: create (no profile yet) or edit. */
   | { mode: "save"; initial?: ProfileFormValues; submitLabel?: string };
@@ -95,10 +95,8 @@ export function ProfileForm(props: Props) {
   const router = useRouter();
   const initial = props.mode === "save" && props.initial ? props.initial : EMPTY;
   const [v, setV] = useState<ProfileFormValues>(initial);
-  const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [sentTo, setSentTo] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [generating, startGenerate] = useTransition();
 
@@ -114,7 +112,6 @@ export function ProfileForm(props: Props) {
     e.preventDefault();
     setFormError(null);
 
-    // Light client-side check; the server (zod + database) is the real gatekeeper.
     const local: Record<string, string> = {};
     if (v.displayName.trim().length < 2) local.displayName = "Add a display name (initials or a nickname)";
     if (!v.cityId) local.cityId = "Choose your city";
@@ -124,7 +121,7 @@ export function ProfileForm(props: Props) {
     if (!v.primaryRole) local.primaryRole = "Choose lead or follow";
     // Proficiency is no longer asked for (optional); see the commented-out field below.
     // if (!v.proficiency) local.proficiency = "Choose your level";
-    if (props.mode === "create" && !email.trim()) local.email = "Enter your email";
+    // Email is optional / collected later on the dashboard for recovery.
     if (Object.keys(local).length) {
       showErrors(local);
       return;
@@ -133,8 +130,12 @@ export function ProfileForm(props: Props) {
     const payload = { ...v };
     startTransition(async () => {
       if (props.mode === "create") {
-        const res = await startProfile({ ...payload, email });
-        if (res.ok) return setSentTo(res.email);
+        const res = await startProfile(payload);
+        if (res.ok) {
+          router.push("/dashboard?welcome=1");
+          router.refresh();
+          return;
+        }
         showErrors(res.errors, res.message);
       } else {
         const res = await saveOwnProfile(payload);
@@ -148,16 +149,10 @@ export function ProfileForm(props: Props) {
     });
   }
 
-  /**
-   * Show field errors inline AND a summary next to the submit button, then scroll to the
-   * first problem. Without the summary, a failed submit can look like "nothing happened"
-   * when the offending field is off-screen.
-   */
   function showErrors(fieldErrs: Record<string, string>, message?: string) {
     setErrors(fieldErrs);
     const labels: Record<string, string> = {
       displayName: "display name",
-      email: "email",
       cityId: "city",
       ageRange: "age range",
       knownDanceIds: "dances you know",
@@ -180,21 +175,6 @@ export function ProfileForm(props: Props) {
         ?.querySelector<HTMLElement>("[aria-invalid='true'], fieldset p[role='alert'], p.error");
       target?.scrollIntoView({ block: "center", behavior: "smooth" });
     }, 50);
-  }
-
-  if (sentTo) {
-    return (
-      <div className="card text-center" role="status">
-        <h2 className="text-xl font-bold">Check your email</h2>
-        <p className="mt-2 text-stone-600">
-          We sent a link to <strong>{sentTo}</strong>. Open it to publish your profile. Until then it stays
-          private.
-        </p>
-        <p className="mt-3 text-sm text-stone-500">
-          Already have a profile with this email? The link just signs you in to it.
-        </p>
-      </div>
-    );
   }
 
   return (
@@ -241,7 +221,7 @@ export function ProfileForm(props: Props) {
           value={v.cityId}
           onChange={(id) => set("cityId", id)}
           error={errors.cityId}
-          hint= '' //"Used for local discovery. We never ask for an address."
+          hint=""
         />
 
         <div>
@@ -275,7 +255,6 @@ export function ProfileForm(props: Props) {
           value={v.knownDanceIds}
           onChange={(ids) => {
             set("knownDanceIds", ids);
-            // A dance you know is no longer something you want to learn.
             setV((p) => ({ ...p, wantedDanceIds: p.wantedDanceIds.filter((w) => !ids.includes(w)) }));
           }}
           hint={`Pick at least ${MIN_KNOWN_DANCES}. Selected: ${v.knownDanceIds.length}`}
@@ -318,44 +297,17 @@ export function ProfileForm(props: Props) {
         </p>
       )}
 
-      {props.mode === "create" ? (
-        // Email comes last, next to the button, so people see how short the form is before
-        // they are asked for it.
-        <div className="card space-y-2">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="flex-1">
-              <label htmlFor="email" className="label">
-                Email
-              </label>
-              <input
-                id="email"
-                type="email"
-                className="input"
-                autoComplete="email"
-                value={email}
-                aria-invalid={errors.email ? true : undefined}
-                placeholder="you@example.com"
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setErrors((p) => ({ ...p, email: "" }));
-                }}
-              />
-            </div>
-            <button type="submit" className="btn-primary sm:py-3" disabled={pending}>
-              {pending ? "Saving…" : "Create profile and email me a link"}
-            </button>
-          </div>
-          <p className="hint">Private. Sends a link to recover access to your list. No password.</p>
-          {errors.email && (
-            <p className="error" role="alert">
-              {errors.email}
-            </p>
-          )}
-        </div>
-      ) : (
-        <button type="submit" className="btn-primary w-full sm:w-auto" disabled={pending}>
-          {pending ? "Saving…" : (props.submitLabel ?? "Save profile")}
-        </button>
+      <button type="submit" className="btn-primary w-full sm:w-auto" disabled={pending}>
+        {pending
+          ? "Saving…"
+          : props.mode === "create"
+            ? "Create dance list"
+            : (props.submitLabel ?? "Save profile")}
+      </button>
+      {props.mode === "create" && (
+        <p className="hint">
+          No email needed. You can add one later so you don&apos;t lose this list on another device.
+        </p>
       )}
     </form>
   );

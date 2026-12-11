@@ -10,11 +10,11 @@ Row Level Security).
 
 | Feature | Notes |
 | --- | --- |
-| Create profile | Display name (or "Generate username"), email, city, optional private age range, 3+ dances known, role, dances to learn, and email last. A magic link verifies the email and publishes the profile. (Proficiency is optional and no longer collected.) |
-| Browse / search | No account needed. Filter by city, dances (OR logic) and "looking to learn". City-level only. Each card shows how many dances the person knows. |
-| Shared-styles finder | Reached from the Browse page. Other active dancers in your city who share **at least 3 dances you both marked "I know"**. Shows the count and the dance names. |
-| Dashboard (private) | Dances known / to learn, full list, drag-to-reorder **top 6 ranking** (enjoyment, independent of proficiency), share link, edit, hide or delete profile. |
-| Email change | Authenticated: a confirmation link goes to the new address. Profiles are tied to the verified auth user, never to a display name or URL, so they cannot be claimed by guessing. One profile per verified email. |
+| Create dance list | No email. An **anonymous** Supabase session owns the profile immediately. Optional email later for recovery. City still required on the profile. |
+| Browse / search | No account needed. Landing and browse use **state** (profiles still store a city). Dance filters use OR logic. City filter code is kept but commented out for a future toggle. |
+| Shared-styles finder | Reached from the Browse page. Other active dancers in your city who share **at least 3 dances you both marked "I know"**. |
+| Dashboard (private) | Stats, grouped dance list, top-6 ranking, share link. Soft tip to add email if the session is still anonymous. |
+| Email (optional) | Link or change email from Settings. Confirms the new address. Profiles stay tied to `auth.users`, never to a display name or URL. |
 
 Public vs private: display name, city, dances known, proficiency, role and dances wanted are public. Age
 range, personal statistics, ranking and email are private. This is enforced in the database (see below), not
@@ -52,12 +52,15 @@ just in the UI.
    default-template flow.
 5. Optional but recommended: configure a custom SMTP provider (Supabase's built-in email is heavily rate limited).
 6. Keep **Enable email provider** on and leave *Confirm email* on.
-7. **Stay signed in until Sign out** (Authentication > Sessions / Providers):
-   - Turn **off** *Time-box user sessions* and *Inactivity timeout* (or set them very high). Those are the
-     usual reason people get kicked out and have to request a new email link.
-   - Under Email OTP / Magic Link, set **OTP expiry** to something comfortable for opening the email
-     (e.g. 3600–86400 seconds). The link is still one-time; this only affects how long you have to open it.
-   - The app stores auth cookies for up to 400 days and refreshes them on each visit.
+7. **Enable Anonymous Sign-Ins** (required for create without email):
+   - Authentication → Providers → **Anonymous** → Enable.
+   - Leave Email enabled so people can later add a recovery address (`updateUser({ email })`).
+8. **Stay signed in until Sign out** (Authentication → Sessions):
+   - Turn **off** *Time-box user sessions* and *Inactivity timeout* (or set them very high).
+   - Under Email OTP / Magic Link, set **OTP expiry** high enough to open recovery links
+     (e.g. 3600–86400 seconds).
+   - The app sets **HttpOnly**, `SameSite=Lax`, long-lived auth cookies (up to 400 days) via the
+     Next.js server/middleware and refreshes them on each visit.
 
 ### 2. Environment variables
 
@@ -67,7 +70,7 @@ Copy `.env.example` to `.env.local`:
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Project URL (Project Settings > API) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | The anon key, or the newer **publishable** key (`sb_publishable_...`). Safe for the browser. |
-| `SUPABASE_SERVICE_ROLE_KEY` | The `service_role` key, or the newer **secret** key (`sb_secret_...`). **Server only.** Stores and claims profile drafts while the email is verified. Never expose it to the browser or commit it. |
+| `SUPABASE_SERVICE_ROLE_KEY` | The `service_role` key, or the newer **secret** key (`sb_secret_...`). **Server only.** Used for privileged ops (e.g. claiming email drafts). Never expose it to the browser or commit it. |
 | `NEXT_PUBLIC_SITE_URL` | Public base URL used for magic-link redirects |
 
 ### 3. Run

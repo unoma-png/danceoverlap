@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { EmailRecoveryNag } from "@/components/EmailRecoveryNag";
 import { DanceChips, GroupedDanceChips } from "@/components/ProfileCard";
+import { isAnonymousUser } from "@/lib/auth/user";
 import { CITIES_BY_ID, cityLabel } from "@/lib/cities";
 import { getOwnProfile, getUser } from "@/lib/session";
-import { AGE_RANGES, MAX_RANKED_DANCES, PROFICIENCIES, ROLES } from "@/lib/types";
+import { AGE_RANGES, MAX_RANKED_DANCES, ROLES } from "@/lib/types";
 import { CopyLink } from "./CopyLink";
 import { RankingEditor } from "./RankingEditor";
 
@@ -15,10 +17,12 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<{ welcome?: string }>;
 }) {
-  if (!(await getUser())) redirect("/signin");
+  const user = await getUser();
+  if (!user) redirect("/signin");
   const profile = await getOwnProfile();
   if (!profile) redirect("/create");
   const { welcome } = await searchParams;
+  const needsEmail = isAnonymousUser(user);
 
   const city = CITIES_BY_ID.get(profile.city_id);
   const role = ROLES.find((r) => r.value === profile.primary_role)?.label;
@@ -32,6 +36,8 @@ export default async function DashboardPage({
           Your profile is live. Share your link below, then see who you overlap with.
         </p>
       )}
+
+      {needsEmail && <EmailRecoveryNag />}
 
       <header className="space-y-3">
         {/* Name, city and role on the left; compact counts inline on the right (stays on one row on phones). */}

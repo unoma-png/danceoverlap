@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { isAnonymousUser } from "@/lib/auth/user";
 import { getUser } from "@/lib/session";
+import { SignOutButton } from "@/components/SignOutButton";
 
 export async function Header() {
   const user = await getUser();
@@ -24,16 +26,12 @@ export async function Header() {
               <Link href="/dashboard" className="hover:text-brand-700">
                 My dashboard
               </Link>
-              <form action="/auth/signout" method="post">
-                <button type="submit" className="hover:text-brand-700">
-                  Sign out
-                </button>
-              </form>
+              <SignOutButton needsEmail={isAnonymousUser(user)} />
             </>
           ) : (
             <>
               <Link href="/signin" className="hover:text-brand-700">
-                Sign in
+                Share
               </Link>
               <Link href="/create" className="btn-primary !py-1.5">
                 Create dance list
